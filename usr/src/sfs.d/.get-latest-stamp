@@ -1,0 +1,9 @@
+#!/bin/sh
+
+set -eu
+
+arch="$(dpkg-architecture -q DEB_TARGET_ARCH)"
+set -- $(grep -e ^URIs: -e ^Suites: -e ^Components: "$(dirname "$0")/.sources" | cut -f2 -d" ")
+packages_url="$1/dists/$2/$3/binary-$arch/Packages.gz"
+
+date --date="$(curl -ISfgs "$packages_url" | grep -i ^last-modified: | cut -f2- -d,)" +%s
